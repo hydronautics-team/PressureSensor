@@ -1,0 +1,32 @@
+name: Static Analysis
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang-tidy cppcheck clang-format python3 python3-pip
+
+      - name: Configure (generate compile_commands)
+        run: |
+          cmake -S . -B build/analysis -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_STATIC_ANALYSIS=ON -DCMAKE_CXX_STANDARD=20
+
+      - name: Run clang-tidy
+        run: |
+          find . -name "*.cpp" -o -name "*.cc" -o -name "*.cxx" | grep -v "^./build/" | xargs --no-run-if-empty -n1 clang-tidy -p build/analysis || true
+
+      - name: Run cppcheck
+        run: |
+          if [ -f build/analysis/compile_commands.json ]; then
+            cppcheck --enable=warning,style,performance,portability,missingIncludeSystem --inconclusive --project=build/analysis/compile_commands.json || true
+          else
+            echo "compile_commands.json not found, skipping cppcheck"
+          fi

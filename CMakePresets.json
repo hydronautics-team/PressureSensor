@@ -15,8 +15,8 @@
                 "COVERAGE": "OFF",
                 "LOGGER_TYPE": "none",
                 "MCU_FAMILY": "F1",
-                "CMAKE_C_FLAGS": "-DSTM32F103xB",
-                "CMAKE_CXX_FLAGS": "-DSTM32F103xB"
+                "CMAKE_C_FLAGS": "-DSTM32F103xB -Wpedantic -ffunction-sections -fdata-sections",
+                "CMAKE_CXX_FLAGS": "-DSTM32F103xB -Wpedantic -ffunction-sections -fdata-sections"
             }
         },
         {
