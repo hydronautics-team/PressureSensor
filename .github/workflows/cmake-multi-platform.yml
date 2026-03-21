@@ -5,6 +5,9 @@ on:
     branches: [ '*' ]
     tags: [ 'v*' ]
   workflow_dispatch:
+  pull_request:
+    branches: [ '*' ]
+  workflow_dispatch:
 
 jobs:
   Build-F1:
