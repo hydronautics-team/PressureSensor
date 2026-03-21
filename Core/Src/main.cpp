@@ -27,14 +27,14 @@ constinit hydrv::GPIO::GPIOLow direction_pin(hydrv::GPIO::GPIOLow::GPIOA_port,
                                              8,
                                              hydrv::GPIO::GPIOLow::GPIO_Output);
 
-static constexpr hydrv::UART::UARTLow::UARTPreset USART1_115200_LOW{
-    USART1_BASE,
-    7,
-    RCC_APB2ENR_USART1EN,
-    RCC_BASE + offsetof(RCC_TypeDef, APB2ENR),
-    USART1_IRQn,
-    39,
-    1};
+// static constexpr hydrv::UART::UARTLow::UARTPreset USART1_115200_LOW{
+//     USART1_BASE,
+//     7,
+//     RCC_APB2ENR_USART1EN,
+//     RCC_BASE + offsetof(RCC_TypeDef, APB2ENR),
+//     USART1_IRQn,
+//     39,
+//     1};
 
 constinit hydrv::RS485::RS485<255, 255> RS(USART1_115200_LOW, rx_pin, tx_pin,
                                            direction_pin, 7);
