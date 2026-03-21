@@ -3,7 +3,7 @@ extern "C" {
 #endif
 
 #include "main.h"
-
+#include "stm32f1xx_it.h"
 #ifdef __cplusplus
 }
 #endif
@@ -110,7 +110,7 @@ int main(void) {
     manager.Process();
     sensor.poll();
     depth = sensor.getDepthMm();
-    // master.Write(static_cast<void*>(&depth), 0, sizeof(depth));
+    master.Write(static_cast<void*>(&depth), 0, sizeof(depth));
   }
   /* USER CODE END 3 */
 }
