@@ -5,17 +5,25 @@ on:
   push:
 
 jobs:
-  static-analysis:
+  Build-F1:
     runs-on: ubuntu-latest
     container:
       image: seajackal/hydrodrivers:latest
     steps:
+      - uses: actions/checkout@v4
+      
+      # Добавленный шаг для устранения ошибки безопасности Git
+      - name: Mark workspace as safe for Git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      
       - name: Update submodules
         run: git submodule update --init --recursive
-      - uses: actions/checkout@v4
-      - name: Configure using CMake preset (Debug)
-        run: |
-          cmake --preset Debug
+      
+      - name: Configure CMake
+        run: cmake --preset Debug
+      
+      - name: Build
+        run: cmake --build ./build/Debug
 
       - name: Run clang-tidy and save report
         run: |
