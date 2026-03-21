@@ -10,6 +10,8 @@ jobs:
     container:
       image: seajackal/hydrodrivers:latest
     steps:
+      - name: Update submodules
+        run: git submodule update --init --recursive
       - uses: actions/checkout@v4
       - name: Configure using CMake preset (Debug)
         run: |
