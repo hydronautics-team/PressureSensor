@@ -110,7 +110,7 @@ int main(void) {
     manager.Process();
     sensor.poll();
     depth = sensor.getDepthMm();
-    master.Write(static_cast<void*>(&depth), 0, sizeof(depth));
+    // master.Write(static_cast<void*>(&depth), 0, sizeof(depth));
   }
   /* USER CODE END 3 */
 }
@@ -263,12 +263,17 @@ static void MX_DMA_Init(void) {
 }
 
 /* USER CODE BEGIN 4 */
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
-  sensor.setFullConvFlag();
+
+void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef* hadc) {
+    if (hadc == &sensor.getHadc()) {
+        sensor.setHalfConvFlag();
+    }
 }
 
-void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc) {
-  sensor.setHalfConvFlag();
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc) {
+    if (hadc == &sensor.getHadc()) {
+        sensor.setFullConvFlag();
+    }
 }
 
 void USART1_IRQHandler(void) { RS.IRQCallback(); }
