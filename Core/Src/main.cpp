@@ -3,7 +3,7 @@ extern "C" {
 #endif
 
 #include "main.h"
-
+#include "stm32f1xx_it.h"
 #ifdef __cplusplus
 }
 #endif
@@ -263,12 +263,17 @@ static void MX_DMA_Init(void) {
 }
 
 /* USER CODE BEGIN 4 */
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
-  sensor.setFullConvFlag();
+
+void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef* hadc) {
+    if (hadc == &sensor.getHadc()) {
+        sensor.setHalfConvFlag();
+    }
 }
 
-void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc) {
-  sensor.setHalfConvFlag();
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc) {
+    if (hadc == &sensor.getHadc()) {
+        sensor.setFullConvFlag();
+    }
 }
 
 void USART1_IRQHandler(void) { RS.IRQCallback(); }
