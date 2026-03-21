@@ -20,22 +20,22 @@ jobs:
         run: git submodule update --init --recursive
       
       - name: Configure CMake
-        run: cmake --preset Debug
+        run: cmake --preset DebugAnalize
       
       - name: Build
-        run: cmake --build ./build/Debug
+        run: cmake --build ./build/DebugAnalize
 
       - name: Run clang-tidy and save report
         run: |
-          mkdir -p build/Debug
+          mkdir -p build/DebugAnalize
           find . -name "*.cpp" -o -name "*.cc" -o -name "*.cxx" | grep -v "^./build/" | \
-            xargs --no-run-if-empty -n1 clang-tidy -p build/Debug 2>&1 | tee build/Debug/clang-tidy-report.txt || true
+            xargs --no-run-if-empty -n1 clang-tidy -p build/DebugAnalize 2>&1 | tee build/DebugAnalize/clang-tidy-report.txt || true
 
       - name: Run cppcheck and save XML report
         run: |
-          if [ -f build/Debug/compile_commands.json ]; then
-            mkdir -p build/Debug
-            cppcheck --enable=warning,style,performance,portability,missingIncludeSystem --inconclusive --project=build/Debug/compile_commands.json --xml 2> build/Debug/cppcheck-report.xml || true
+          if [ -f build/DebugAnalize/compile_commands.json ]; then
+            mkdir -p build/DebugAnalize
+            cppcheck --enable=warning,style,performance,portability,missingIncludeSystem --inconclusive --project=build/DebugAnalize/compile_commands.json --xml 2> build/DebugAnalize/cppcheck-report.xml || true
           else
             echo "compile_commands.json not found, skipping cppcheck"
           fi
@@ -44,4 +44,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: static-analysis-reports
-          path: build/Debug/
+          path: build/DebugAnalize/

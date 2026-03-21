@@ -27,6 +27,14 @@
             }
         },
         {
+            "name": "DebugAnalize",
+            "inherits": "default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "BUILD_STATIC_ANALYSIS": "ON"
+            }
+        },
+        {
             "name": "Release",
             "inherits": "default",
             "cacheVariables": {
