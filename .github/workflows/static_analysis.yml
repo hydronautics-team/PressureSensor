@@ -7,26 +7,31 @@ on:
 jobs:
   static-analysis:
     runs-on: ubuntu-latest
+    container:
+      image: seajackal/hydrodrivers:latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build clang-tidy cppcheck clang-format python3 python3-pip
-
       - name: Configure (generate compile_commands)
         run: |
-          cmake -S . -B build/analysis -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_STATIC_ANALYSIS=ON -DCMAKE_CXX_STANDARD=20
+          cmake -S . -B build/analysis -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_STATIC_ANALYSIS=ON -DCMAKE_CXX_STANDARD=20 -DCMAKE_TOOLCHAIN_FILE=cmake/gcc-arm-none-eabi.cmake
 
-      - name: Run clang-tidy
+      - name: Run clang-tidy and save report
         run: |
-          find . -name "*.cpp" -o -name "*.cc" -o -name "*.cxx" | grep -v "^./build/" | xargs --no-run-if-empty -n1 clang-tidy -p build/analysis || true
+          mkdir -p build/analysis
+          find . -name "*.cpp" -o -name "*.cc" -o -name "*.cxx" | grep -v "^./build/" | \
+            xargs --no-run-if-empty -n1 clang-tidy -p build/analysis 2>&1 | tee build/analysis/clang-tidy-report.txt || true
 
-      - name: Run cppcheck
+      - name: Run cppcheck and save XML report
         run: |
           if [ -f build/analysis/compile_commands.json ]; then
-            cppcheck --enable=warning,style,performance,portability,missingIncludeSystem --inconclusive --project=build/analysis/compile_commands.json || true
+            mkdir -p build/analysis
+            cppcheck --enable=warning,style,performance,portability,missingIncludeSystem --inconclusive --project=build/analysis/compile_commands.json --xml 2> build/analysis/cppcheck-report.xml || true
           else
             echo "compile_commands.json not found, skipping cppcheck"
           fi
+
+      - name: Upload analysis reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-reports
+          path: build/analysis/
