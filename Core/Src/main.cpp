@@ -33,8 +33,8 @@ static constexpr hydrv::UART::UARTLow::UARTPreset USART1_115200_LOW{
     RCC_APB2ENR_USART1EN,
     RCC_BASE + offsetof(RCC_TypeDef, APB2ENR),
     USART1_IRQn,
-    39,
-    1};
+    20,
+    3};
 
 constinit hydrv::RS485::RS485<255, 255> RS(USART1_115200_LOW, rx_pin, tx_pin,
                                            direction_pin, 7);
@@ -51,7 +51,7 @@ hydrolib::bus::application::Master master(stream, loger);
 ADC_HandleTypeDef hadc1;
 DMA_HandleTypeDef hdma_adc1;
 TIM_HandleTypeDef htim3;
-
+UART_HandleTypeDef huart1;
 PressureWrapper sensor(hadc1, htim3);
 
 /* USER CODE END PV */
@@ -61,6 +61,7 @@ void SystemClock_Config(void);
 static void MX_DMA_Init(void);
 static void MX_ADC1_Init(void);
 static void MX_TIM3_Init(void);
+static void MX_USART1_UART_Init(void);
 uint32_t depth;
 /* USER CODE BEGIN PFP */
 
@@ -85,7 +86,7 @@ int main(void) {
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick.
    */
-  HAL_Init();
+    HAL_Init();
 
   /* USER CODE BEGIN Init */
 
@@ -105,11 +106,13 @@ int main(void) {
   /* USER CODE BEGIN 2 */
   sensor.init();
   RS.Init();
-  
+  MX_USART1_UART_Init();
+
   while (1) {
     manager.Process();
     sensor.poll();
     depth = sensor.getDepthMm();
+    HAL_Delay(5);
     master.Write(static_cast<void*>(&depth), 0, sizeof(depth));
   }
   /* USER CODE END 3 */
@@ -129,7 +132,7 @@ void SystemClock_Config(void) {
    */
   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
-  RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV2;
+  RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
   RCC_OscInitStruct.HSIState = RCC_HSI_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
@@ -140,8 +143,8 @@ void SystemClock_Config(void) {
 
   /** Initializes the CPU, AHB and APB buses clocks
    */
-  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK |
-                                RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+                              |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
@@ -156,7 +159,30 @@ void SystemClock_Config(void) {
     Error_Handler();
   }
 }
+static void MX_USART1_UART_Init(void) {
 
+  /* USER CODE BEGIN USART1_Init 0 */
+
+  /* USER CODE END USART1_Init 0 */
+
+  /* USER CODE BEGIN USART1_Init 1 */
+
+  /* USER CODE END USART1_Init 1 */
+  huart1.Instance = USART1;
+  huart1.Init.BaudRate = 230400;
+  huart1.Init.WordLength = UART_WORDLENGTH_8B;
+  huart1.Init.StopBits = UART_STOPBITS_1;
+  huart1.Init.Parity = UART_PARITY_NONE;
+  huart1.Init.Mode = UART_MODE_TX_RX;
+  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+  if (HAL_UART_Init(&huart1) != HAL_OK) {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART1_Init 2 */
+
+  /* USER CODE END USART1_Init 2 */
+}
 /**
  * @brief ADC1 Initialization Function
  * @param None
