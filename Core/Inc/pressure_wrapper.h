@@ -20,7 +20,7 @@ namespace PressureConversions {
     }
 
     constexpr uint32_t voltageToPascals(uint32_t voltage_mv) noexcept {
-        return voltage_mv * 6895u / 4u * 37u / 9u;
+        return voltage_mv * 68950u / 4u * 37u / 9u;
     }
 
     constexpr uint32_t pascalsToDepthMm(uint32_t pascals) noexcept {
